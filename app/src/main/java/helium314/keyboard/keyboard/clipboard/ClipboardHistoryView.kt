@@ -69,7 +69,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
         val keyboardViewAttr = context.obtainStyledAttributes(attrs, R.styleable.KeyboardView, defStyle, R.style.KeyboardView)
         keyBackgroundId = keyboardViewAttr.getResourceId(R.styleable.KeyboardView_keyBackground, 0)
         keyboardViewAttr.recycle()
-        fitsSystemWindows = true
+        // Android 15+: InputView pads the keyboard frame by the navigation bar insets, see InputView#applyNavigationBarInsets
+        fitsSystemWindows = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

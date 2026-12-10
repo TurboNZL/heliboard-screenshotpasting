@@ -147,7 +147,8 @@ public class KeyboardView extends View {
         keyAttr.recycle();
 
         mPaint.setAntiAlias(true);
-        setFitsSystemWindows(true);
+        // Android 15+: InputView pads the keyboard frame by the navigation bar insets, see InputView#applyNavigationBarInsets
+        setFitsSystemWindows(android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM);
     }
 
     @Nullable

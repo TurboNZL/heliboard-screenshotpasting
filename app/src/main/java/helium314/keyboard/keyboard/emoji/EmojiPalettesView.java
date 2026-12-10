@@ -216,7 +216,8 @@ public final class EmojiPalettesView extends LinearLayout
                 R.styleable.EmojiPalettesView, defStyle, R.style.EmojiPalettesView);
         mEmojiCategory = new EmojiCategory(context, layoutSet, emojiPalettesViewAttr);
         emojiPalettesViewAttr.recycle();
-        setFitsSystemWindows(true);
+        // Android 15+: InputView pads the keyboard frame by the navigation bar insets, see InputView#applyNavigationBarInsets
+        setFitsSystemWindows(android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM);
     }
 
     @Override
