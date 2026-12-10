@@ -225,7 +225,9 @@ class KeyboardSwitcher private constructor() {
         }
         val stripContainer = inputView.stripContainer
         val stripHeight = if (stripContainer.isShown) stripContainer.height else 0
-        var visibleTopY = inputHeight - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) - stripHeight
+        // the frame is padded at the bottom by the navigation bar inset (see InputView), which is not part of the visible keyboard
+        val bottomPadding = inputView.keyboardFrame.paddingBottom
+        var visibleTopY = inputHeight - bottomPadding - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) - stripHeight
         if (Settings.getValues().mIsFloatingKeyboard)
             visibleTopY = themeContext.resources.displayMetrics.heightPixels
 
