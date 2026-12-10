@@ -9,12 +9,16 @@ package helium314.keyboard.latin;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Rect;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.ViewKt;
+import androidx.core.view.WindowInsetsCompat;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.keyboard.MainKeyboardView;
@@ -48,6 +52,30 @@ public final class InputView extends FrameLayout {
         mMoreSuggestionsViewCanceler = new MoreSuggestionsViewCanceler(
                 mMainKeyboardView, suggestionStripView);
         ViewKt.doOnNextLayout(this, this::onNextLayout);
+        applyNavigationBarInsets();
+    }
+
+    /**
+     * Since Android 15 the IME window is edge-to-edge and the system no longer keeps it clear of the
+     * navigation bar. Pad the keyboard frame by the navigation bar / cutout insets, so keys never end up
+     * below (or, for a 3-button bar in landscape, beside) the navigation bar. The frame's background
+     * extends into the padding, so the area behind the navigation bar has the keyboard's color.
+     */
+    private void applyNavigationBarInsets() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return;
+        final View frame = findViewById(R.id.main_keyboard_frame);
+        ViewCompat.setOnApplyWindowInsetsListener(this, (v, windowInsets) -> {
+            final Insets insets = Settings.getValues().mIsFloatingKeyboard
+                    ? Insets.NONE // floating keyboard handles this itself, see FloatingKeyboardUtils
+                    : windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            if (frame.getPaddingLeft() != insets.left || frame.getPaddingRight() != insets.right
+                    || frame.getPaddingBottom() != insets.bottom) {
+                frame.setPadding(insets.left, frame.getPaddingTop(), insets.right, insets.bottom);
+            }
+            return windowInsets;
+        });
+        requestApplyInsets();
     }
 
     public void setKeyboardTopPadding(final int keyboardTopPadding) {
